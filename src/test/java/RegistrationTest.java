@@ -1,0 +1,62 @@
+import constants.ValidationMessages;
+import constants.Urls;
+import io.qameta.allure.junit4.DisplayName;
+import org.junit.Test;
+import testdata.TestUser;
+import testdata.TestUserFactory;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+public class RegistrationTest extends BaseTest {
+
+    @Test
+    @DisplayName("Регистрация: успешная регистрация с валидными данными - переход на /login")
+    public void shouldRegisterSuccessfullyWithValidData() {
+        TestUser user = TestUserFactory.validUser();
+
+        // перейти на регистрацию
+        homePage.clickLoginButton();
+        loginPage.clickRegisterLink();
+
+        // заполнить форму
+        signUpPage.fillAllFields(user.getName(), user.getEmail(), user.getPassword());
+        signUpPage.clickRegisterButton();
+
+        // логин после регистрации
+        loginPage.waitForLoginPageToLoad();
+        loginPage.enterEmail(user.getEmail());
+        loginPage.enterPassword(user.getPassword());
+        loginPage.clickLoginButton();
+
+        // Ждем главную страницу через HomePage
+        homePage.waitForMainPageToLoad();
+        assertTrue(driver.getCurrentUrl().startsWith(Urls.BASE_URL));
+    }
+
+
+    @Test
+    @DisplayName("Регистрация: пароль меньше 6 символов - ошибка 'Некорректный пароль'")
+    public void shouldShowErrorForPasswordLessThanSixCharacters() {
+        TestUser user = TestUserFactory.userWithShortPassword();
+
+        // перейти на регистрацию
+        homePage.clickLoginButton();
+        loginPage.clickRegisterLink();
+
+        // заполнить форму
+        signUpPage.fillAllFields(
+                user.getName(),
+                user.getEmail(),
+                user.getPassword()
+        );
+        signUpPage.clickRegisterButton();
+
+        // остаёмся на /register и видим ошибку
+        assertTrue(driver.getCurrentUrl().contains("/register"));
+        assertTrue(signUpPage.isPasswordErrorDisplayed());
+        assertEquals(ValidationMessages.PASSWORD_INVALID,
+                signUpPage.getPasswordErrorText()
+        );
+    }
+}

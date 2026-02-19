@@ -1,29 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>org.example</groupId>
-    <artifactId>Praktitikum-4-sptint</artifactId>
+    <artifactId>Praktitikum-4-sprint</artifactId>
     <version>1.0-SNAPSHOT</version>
+
+    <!-- ===================================================== -->
+    <!-- PROPERTIES -->
+    <!-- ===================================================== -->
 
     <properties>
         <maven.compiler.source>11</maven.compiler.source>
         <maven.compiler.target>11</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <!-- Versions -->
         <selenium.version>4.24.0</selenium.version>
         <webdrivermanager.version>5.9.2</webdrivermanager.version>
         <restassured.version>5.5.0</restassured.version>
 
-        <!-- Allure -->
         <allure.version>2.25.0</allure.version>
         <allure.maven.version>2.12.0</allure.maven.version>
         <aspectj.version>1.9.21</aspectj.version>
         <surefire.version>3.2.5</surefire.version>
+
+        <lombok.version>1.18.34</lombok.version>
     </properties>
+
+    <!-- ===================================================== -->
+    <!-- DEPENDENCIES -->
+    <!-- ===================================================== -->
 
     <dependencies>
 
@@ -58,11 +68,28 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
         <!-- Allure JUnit4 -->
         <dependency>
             <groupId>io.qameta.allure</groupId>
             <artifactId>allure-junit4</artifactId>
             <version>${allure.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Allure RestAssured integration -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-rest-assured</artifactId>
+            <version>${allure.version}</version>
+            <scope>test</scope>
         </dependency>
 
         <!-- AspectJ (для @Step) -->
@@ -73,26 +100,50 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Allure + RestAssured attachments -->
+        <!-- Allure core annotations (Step, Attachment, etc.) for main + test -->
         <dependency>
             <groupId>io.qameta.allure</groupId>
-            <artifactId>allure-rest-assured</artifactId>
+            <artifactId>allure-java-commons</artifactId>
             <version>${allure.version}</version>
-            <scope>test</scope>
         </dependency>
 
     </dependencies>
 
+    <!-- ===================================================== -->
+    <!-- BUILD -->
+    <!-- ===================================================== -->
+
     <build>
         <plugins>
 
+            <!-- Maven Compiler (Lombok processor) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <source>${maven.compiler.source}</source>
+                    <target>${maven.compiler.target}</target>
+
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+
+            <!-- Surefire + Allure + AspectJ -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${surefire.version}</version>
 
                 <configuration>
-                    <!--  Allure listener (JUnit4) -->
+
+                    <!-- Allure listener -->
                     <properties>
                         <property>
                             <name>listener</name>
@@ -100,15 +151,18 @@
                         </property>
                     </properties>
 
-                    <!-- куда писать результаты -->
+                    <!-- Where Allure writes results -->
                     <systemPropertyVariables>
-                        <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
+                        <allure.results.directory>
+                            ${project.build.directory}/allure-results
+                        </allure.results.directory>
                     </systemPropertyVariables>
 
-                    <!--  AspectJ agent для @Step -->
+                    <!-- AspectJ agent -->
                     <argLine>
-                        -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
+                        -javaagent:${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar
                     </argLine>
+
                 </configuration>
 
                 <dependencies>
@@ -120,6 +174,7 @@
                 </dependencies>
             </plugin>
 
+            <!-- Allure Maven plugin -->
             <plugin>
                 <groupId>io.qameta.allure</groupId>
                 <artifactId>allure-maven</artifactId>

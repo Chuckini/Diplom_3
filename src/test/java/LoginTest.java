@@ -1,14 +1,11 @@
 import api.UserApi;
 import constants.Urls;
+import io.qameta.allure.Description;
 import io.qameta.allure.junit4.DisplayName;
 import org.junit.Before;
 import org.junit.Test;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import testdata.TestUser;
 import testdata.TestUserFactory;
-
-import java.time.Duration;
 
 import static org.junit.Assert.assertEquals;
 
@@ -23,6 +20,7 @@ public class LoginTest extends BaseTest {
 
     @Test
     @DisplayName("Вход: по кнопке «Войти в аккаунт» на главной")
+    @Description("Пользователь переходит на форму логина через кнопку «Войти в аккаунт», вводит корректные email и пароль и успешно авторизуется.")
     public void shouldLoginFromMainLoginButton() {
         homePage.clickLoginButton();
         loginPage.enterEmail(user.getEmail());
@@ -35,6 +33,7 @@ public class LoginTest extends BaseTest {
 
     @Test
     @DisplayName("Вход через кнопку «Личный кабинет»")
+    @Description("Пользователь нажимает «Личный кабинет», вводит корректные данные и успешно входит в систему.")
     public void shouldLoginViaLoginButtonOnMainPage() {
     homePage.clickPersonalAccountButton();
     loginPage.enterEmail(user.getEmail());
@@ -46,6 +45,7 @@ public class LoginTest extends BaseTest {
 
     @Test
     @DisplayName("Вход через кнопку «Зарегистрироваться» в форме регистрации")
+    @Description("Пользователь открывает форму регистрации, переходит на страницу входа через ссылку «Войти» и успешно авторизуется.")
     public void shouldLoginViaLoginButtonOnRegistrationForm() {
         homePage.clickPersonalAccountButton();
         loginPage.clickRegisterLink();
@@ -59,6 +59,7 @@ public class LoginTest extends BaseTest {
 
     @Test
     @DisplayName("Вход через кнопку «Восстановить пароль» в форме восстановления пароля")
+    @Description("Пользователь открывает страницу восстановления пароля, переходит по ссылке «Войти» и успешно выполняет авторизацию.")
     public void shouldLoginViaLoginButtonOnForgotPasswordForm() {
         homePage.clickPersonalAccountButton();
         loginPage.clickRestorePasswordButton();

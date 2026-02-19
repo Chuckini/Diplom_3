@@ -25,7 +25,8 @@ public class LoginPageBurgers {
 
 
     //Кнопка Войти
-    private By loginButton = By.cssSelector("form button");
+    private final By loginButton = By.xpath("//button[text()='Войти']");
+
 
     //Зарегистрироваться
     private By registerLink = By.cssSelector("a[href='/register']");

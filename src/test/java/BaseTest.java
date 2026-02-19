@@ -1,19 +1,16 @@
 import constants.Urls;
 import io.github.bonigarcia.wdm.WebDriverManager;
-import io.qameta.allure.junit4.AllureJunit4;
 import org.junit.After;
 import org.junit.Before;
-import org.junit.Rule;
-import org.junit.rules.TestRule;
-import org.junit.runner.RunWith;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
-import org.openqa.selenium.firefox.FirefoxOptions;
 import pageobject.ForgotPasswordPage;
 import pageobject.HomePageBurgers;
 import pageobject.LoginPageBurgers;
 import pageobject.SignUpPageBurgers;
+
+import java.io.File;
 
 public class BaseTest {
 
@@ -23,27 +20,53 @@ public class BaseTest {
     protected LoginPageBurgers loginPage;
     protected SignUpPageBurgers signUpPage;
 
-
-    //метод для старта драйвера хром фокс
     @Before
-    public void startDriverChrome() {
-        ChromeOptions options = new ChromeOptions();
+    public void setUp() {
+        driver = createDriver();
 
-        WebDriverManager.chromedriver()
-                .clearDriverCache()
-                .clearResolutionCache()
-                .driverVersion("142")
-                .setup();
-
-        WebDriverManager.chromedriver().setup();
-        driver = new ChromeDriver();
         forgotPassword = new ForgotPasswordPage(driver);
         homePage = new HomePageBurgers(driver);
         loginPage = new LoginPageBurgers(driver);
         signUpPage = new SignUpPageBurgers(driver);
-        //открыть домашнюю страницу
+
         driver.get(Urls.BASE_URL);
     }
+
+    private WebDriver createDriver() {
+        String browser = System.getProperty("browser", "chrome").toLowerCase();
+
+        WebDriverManager.chromedriver().setup();
+        ChromeOptions options = new ChromeOptions();
+
+        if ("yandex".equals(browser)) {
+
+            String yandexBinary = System.getProperty("yandex.binary");
+
+            if (yandexBinary == null || yandexBinary.trim().isEmpty()) {
+                String[] candidates = {
+                        "/Applications/Yandex.app/Contents/MacOS/Yandex",
+                        System.getProperty("user.home") + "/Applications/Yandex.app/Contents/MacOS/Yandex"
+                };
+                for (String c : candidates) {
+                    if (new File(c).exists()) {
+                        yandexBinary = c;
+                        break;
+                    }
+                }
+            }
+
+            if (yandexBinary == null || yandexBinary.trim().isEmpty()) {
+                throw new IllegalStateException(
+                        "Не найден Yandex Browser. Укажи путь: -Dyandex.binary=\"/Applications/Yandex.app/Contents/MacOS/Yandex\""
+                );
+            }
+
+            options.setBinary(yandexBinary);
+        }
+
+        return new ChromeDriver(options);
+    }
+
     @After
     public void tearDown() {
         if (driver != null) {

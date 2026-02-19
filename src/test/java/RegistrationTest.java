@@ -1,5 +1,6 @@
 import constants.ValidationMessages;
 import constants.Urls;
+import io.qameta.allure.Description;
 import io.qameta.allure.junit4.DisplayName;
 import org.junit.Test;
 import testdata.TestUser;
@@ -12,6 +13,7 @@ public class RegistrationTest extends BaseTest {
 
     @Test
     @DisplayName("Регистрация: успешная регистрация с валидными данными - переход на /login")
+    @Description("Пользователь заполняет форму регистрации валидными данными, успешно создаёт аккаунт, проходит авторизацию и перенаправляется на главную страницу.")
     public void shouldRegisterSuccessfullyWithValidData() {
         TestUser user = TestUserFactory.validUser();
 
@@ -37,6 +39,7 @@ public class RegistrationTest extends BaseTest {
 
     @Test
     @DisplayName("Регистрация: пароль меньше 6 символов - ошибка 'Некорректный пароль'")
+    @Description("Пользователь вводит пароль длиной менее 6 символов. Система остаётся на странице регистрации и отображает сообщение об ошибке валидации пароля.")
     public void shouldShowErrorForPasswordLessThanSixCharacters() {
         TestUser user = TestUserFactory.userWithShortPassword();
 
